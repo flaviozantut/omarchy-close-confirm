@@ -3,7 +3,7 @@
 An [Omarchy](https://omarchy.org/) shell plugin that asks for confirmation
 before closing the focused window, instead of closing it instantly.
 
-![kind](https://img.shields.io/badge/kind-overlay-blue)
+![kind](https://img.shields.io/badge/kind-overlay%20%2B%20service-blue)
 
 ## Why
 
@@ -24,12 +24,13 @@ built for this README — not a live screen capture.*
   window and asks the overlay to confirm before closing it.
 - `close-confirm.lua` — unbinds the default SUPER+Q/W close actions and
   rebinds them to the helper script above.
+- `Service.qml` — a shell service that loads `close-confirm.lua` when the
+  plugin starts and again on every Hyprland config reload, and restores the
+  default instant close when the plugin is unloaded.
 
 The overlay only reacts when asked to `open`/`toggle` — it does not bind any
-key on its own. `close-confirm.lua` is loaded from `~/.config/hypr/bindings.lua`
-the same way Omarchy's other keybinding-owning plugins are (see e.g.
-`io.github.pablo-merino.altswitch`), so it stays in one file inside the
-plugin directory instead of being copy-pasted into your personal bindings.
+key on its own. Keybindings are registered automatically by the service, so
+there is nothing to add to `~/.config/hypr/bindings.lua`.
 
 ## Keybindings
 
@@ -49,13 +50,7 @@ different keys, edit `close-confirm.lua` after cloning.
      ~/.config/omarchy/plugins/flaviozantut.close-confirm
    ```
 
-2. Load its keybindings from `~/.config/hypr/bindings.lua`:
-
-   ```lua
-   dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/flaviozantut.close-confirm/close-confirm.lua")
-   ```
-
-3. Force a plugin rescan if it doesn't pick up automatically:
+2. Force a plugin rescan if it doesn't pick up automatically:
 
    ```bash
    omarchy-shell shell rescanPlugins
@@ -63,20 +58,23 @@ different keys, edit `close-confirm.lua` after cloning.
 
 ## Uninstall
 
-1. Remove the `dofile(...)` line for this plugin from
-   `~/.config/hypr/bindings.lua` (this alone restores the default instant
-   `SUPER + Q` / `SUPER + W` close, since Hyprland reloads config on save).
-2. Remove the plugin directory:
+1. Remove the plugin directory:
 
    ```bash
    rm -rf ~/.config/omarchy/plugins/flaviozantut.close-confirm
    ```
 
-3. Force a plugin rescan:
+2. Force a plugin rescan:
 
    ```bash
    omarchy-shell shell rescanPlugins
    ```
+
+   Unloading the service restores the default instant `SUPER + Q` /
+   `SUPER + W` close.
+
+If you installed an older version, also remove the `dofile(...)` line for
+this plugin from `~/.config/hypr/bindings.lua`.
 
 ## Requirements
 
